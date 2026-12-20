@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>❤️‍🩹 Te quiero mucho.</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85'>❤️‍🩹</text></svg>"
+  />
+  <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+  <style>
+    /* --- LLUVIA DE CORAZONES EN EL FONDO --- */
+.hearts-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.falling-heart {
+  position: absolute;
+  top: -10vh;
+  user-select: none;
+  will-change: transform, opacity;
+  animation-name: fallHeart;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes fallHeart {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(var(--drift, 30px), 118vh, 0) rotate(var(--rot, 180deg));
+    opacity: 0;
+  }
+}
+    :root {
+      --bg-color: #fff5f7;
+      --card-bg: #ffffff;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --accent-soft: #ffe4e6;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-color), var(--accent-soft));
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
+      padding: 2rem 1.25rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* --- CONTROLES DE MÚSICA EN ESQUINA SUPERIOR DERECHA --- */
+    .music-bar {
+      position: fixed;
+      top: 1.2rem;
+      right: 1.2rem;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(225, 29, 72, 0.18);
+      border-radius: 999px;
+      padding: 0.35rem 0.65rem 0.35rem 0.35rem;
+      box-shadow: 0 10px 25px rgba(31, 41, 55, 0.12);
+      backdrop-filter: blur(8px);
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100vw - 2.4rem);
+    }
+
+    .music-btn,
+    .skip-btn,
+    .mute-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      border: none;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .music-btn {
+      background: transparent;
+      color: var(--text-main);
+      padding: 0.45rem 0.85rem;
+    }
+
+    .music-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .music-btn.playing {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .skip-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.45rem 0.75rem;
+    }
+
+    .skip-btn:hover {
+      background: #fecdd3;
+      transform: translateY(-1px);
+    }
+
+    .volume-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding-left: 0.3rem;
+      border-left: 1px solid rgba(225, 29, 72, 0.18);
+    }
+
+    .mute-btn {
+      background: transparent;
+      color: var(--text-main);
+      padding: 0.3rem 0.4rem;
+      font-size: 1rem;
+    }
+
+    .mute-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .volume-slider {
+      width: 78px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .music-btn:active,
+    .skip-btn:active,
+    .mute-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* --- TARJETA DE MENSAJES Y DE FOTOS --- */
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 20px 45px rgba(225, 29, 72, 0.14);
+      text-align: center;
+      animation: aparecer 0.35s ease;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .logo-mark {
+      font-size: 2.2rem;
+      line-height: 1;
+      margin-bottom: 0.75rem;
+      user-select: none;
+      display: inline-block;
+    }
+
+    .logo-pulse {
+      animation: pulseLogo 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pulseLogo {
+      0% {
+        transform: scale(1);
+      }
+      45% {
+        transform: scale(1.24) rotate(-6deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1.25rem;
+    }
+
+    #message {
+      font-size: 1.15rem;
+      line-height: 1.65;
+      margin-bottom: 2rem;
+      min-height: 4.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .text-out {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    .text-in {
+      animation: textSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes textSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* --- VISOR DE UNA FOTO A LA VEZ --- */
+    .photo-card {
+      max-width: 500px;
+      padding: 1.75rem;
+    }
+
+    .photo-frame {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fdf2f4;
+      margin-bottom: 1rem;
+      box-shadow: 0 10px 24px rgba(31, 41, 55, 0.1);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      background: #fff8f9;
+      border: 1px solid var(--accent-soft);
+      border-radius: 14px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.65rem;
+      min-height: 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: pre-line;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .photo-caption:empty {
+      display: none;
+    }
+
+    .photo-counter {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.35rem;
+    }
+
+    .main-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 0.9rem 1.8rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .main-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .main-btn:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CONTROLES DE MÚSICA -->
+  <div class="music-bar" role="group" aria-label="Reproductor de música">
+    <button id="musicBtn" class="music-btn" type="button" aria-label="Quitar o poner música">
+      <span id="musicIcon">♪</span>
+      <span id="musicLabel">Poner música</span>
+    </button>
+    <button id="skipBtn" class="skip-btn" type="button" aria-label="Saltar a la siguiente canción" title="Siguiente canción">
+      <span>⏭</span>
+    </button>
+    <div class="volume-control">
+      <button id="muteBtn" class="mute-btn" type="button" aria-label="Silenciar o activar sonido" title="Silenciar / Activar sonido">🔊</button>
+      <input id="volumeSlider" class="volume-slider" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Volumen" />
+    </div>
+  </div>
+
+  <audio id="bgMusic" preload="auto"></audio>
+
+  <!-- PANTALLA 1: MENSAJES -->
+  <main class="card" id="messageCard">
+    <div class="logo-mark" id="msgLogo" aria-hidden="true">❤️‍🩹</div>
+    <span class="badge">Detalles</span>
+    <p id="message" class="text-in">Pulsa el botón para empezar a leer.</p>
+    <button id="actionBtn" class="main-btn" type="button">Siguiente</button>
+  </main>
+
+  <!-- PANTALLA 2: UNA FOTO POR PANTALLA -->
+  <section class="card photo-card hidden" id="photoCard">
+    <div class="logo-mark" id="photoLogo" aria-hidden="true">❤️‍🩹</div>
+    <span class="badge">Recuerdos</span>
+    <div class="photo-frame" id="photoFrame">
+      <img id="currentPhoto" src="" alt="Recuerdo" />
+    </div>
+    <p class="photo-caption text-in" id="photoCaption"></p>
+    <div class="photo-counter" id="photoCounter"></div>
+    <button id="nextPhotoBtn" class="main-btn" type="button">Siguiente</button>
+  </section>
+
+  <script>
+    const heartsLayer = document.getElementById("heartsLayer");
+const heartSymbols = ["❤️‍🩹", "💗", "💖", "💕", "💓"];
+
+function createFallingHeart() {
+  if (!heartsLayer) return;
+
+  const heart = document.createElement("span");
+  heart.className = "falling-heart";
+  heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+
+  const size = 14 + Math.random() * 18;
+  const left = Math.random() * 100;
+  const duration = 6 + Math.random() * 6;
+  const drift = (Math.random() - 0.5) * 90;
+  const rot = (Math.random() - 0.5) * 260;
+
+  heart.style.left = `${left}vw`;
+  heart.style.fontSize = `${size}px`;
+  heart.style.animationDuration = `${duration}s`;
+  heart.style.setProperty("--drift", `${drift}px`);
+  heart.style.setProperty("--rot", `${rot}deg`);
+
+  heartsLayer.appendChild(heart);
+
+  setTimeout(() => {
+    heart.remove();
+  }, duration * 1000 + 200);
+}
+
+for (let i = 0; i < 6; i++) {
+  setTimeout(createFallingHeart, i * 300);
+}
+setInterval(createFallingHeart, 650);
+    // Lista de canciones en la misma carpeta que index.html
+    const playlist = [
+      { file: "cancion1.mp3", label: "Canción 1" },
+      { file: "cancion2.mp3", label: "Canción 2" },
+      { file: "cancion3.mp3", label: "Canción 3" }
+    ];
+
+    // Mensajes previos al cierre
+    const messages = [
+      "Creo que te he repetido este mensaje muchísimas veces, pero, ¿Por qué no una vez más?",
+      "Quiero darte las gracias por estar a mi lado desde el día 1",
+      "Quedarte a mi lado y darme una oportunidad pese a lo que te hayan dicho de mi, y preferir escucharme.",
+      "Siempre querer compartir conmigo todo lo que pasa y vives y seguir hablando pese a que ni yo sepa que decir.",
+      "Espero que sigas en mi vida pase lo que pase y nunca te vayas de ella, por que eres todo lo que un día soñe tener;",
+      "atenta, lista, intensa, hermosa y muchas cosas más"
+    ];
+
+    // Mensaje exacto al llegar al final de los mensajes
+    const finalMessage = "Hay muchas cosas más que me gustaría decirte pero ahora mismo no me salen, por eso te dejo esto;";
+
+    // Fotos y texto debajo de cada foto (pon tus archivos en la misma carpeta que index.html)
+    const photos = [
+      { src: "foto1.jpg", caption: "¿Te acuerdas de este día? Fue prácticamente, la primera vez que quedamos, y te apollaste en mi hombro, eso me puso bastante nervioso, pero me encantó." },
+      { src: "foto2.jpg", caption: "O si no esta foto, la cual fue la única que le enseñaste a tu madre y tu querías solo con filtro ♥" },
+      { src: "foto3.jpg", caption: "O sí no esta foto, la cual salgo con tu hermano, que tiene mi corazón ganado, pese al odio que le tengo a los niños, el es muy bueno, y como tú, también se ganó un espacio en mi corazón " },
+      { src: "foto4.jpg", caption: "Que, aunque digas que sales mal en las fotos, para mí nunca saldrás mal, con esa sonrisa tan bonita que tienes, o la manera tan tierna de ponerte nerviosa que tienes. ♥" }
+    ];
+
+    // Mensaje final tras pasar todas las fotos
+    const endOfPhotosMessage = "Y hasta aquí llega este pequeño detalle, sé que no es mucho, pero es lo que soy capaz.\n Te quiero muchísimo, enserio.";
+
+    let step = 0;
+    let photoIndex = 0;
+    let finishedPhotos = false;
+    let isTransitioning = false;
+    let trackIndex = 0;
+    let sliderValueBeforeMute = 0.5;
+    let userPausedManually = false;
+    let isPlayingState = false;
+
+    // Control de música
+    const bgMusic = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+    const skipBtn = document.getElementById("skipBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const musicIcon = document.getElementById("musicIcon");
+    const musicLabel = document.getElementById("musicLabel");
+
+    function getRandomTrackIndex(excludeIndex = -1) {
+      if (!playlist.length) return 0;
+      if (playlist.length === 1) return 0;
+
+      const candidates = [];
+      for (let i = 0; i < playlist.length; i++) {
+        if (i !== excludeIndex) {
+          candidates.push(i);
+        }
+      }
+      const randomPos = Math.floor(Math.random() * candidates.length);
+      return candidates[randomPos];
+    }
+
+    function applyVolumeFromSlider(val) {
+      const clamped = Math.max(0, Math.min(1, Number(val)));
+      bgMusic.muted = clamped === 0;
+      bgMusic.volume = clamped * clamped;
+      updateVolumeIcon(clamped);
+    }
+
+    function updateVolumeIcon(val = Number(volumeSlider.value)) {
+      if (bgMusic.muted || val === 0) {
+        muteBtn.textContent = "🔇";
+      } else if (val < 0.5) {
+        muteBtn.textContent = "🔉";
+      } else {
+        muteBtn.textContent = "🔊";
+      }
+    }
+
+    function updateMusicUI(playing) {
+      isPlayingState = playing;
+      musicBtn.classList.toggle("playing", playing);
+      musicIcon.textContent = playing ? "❚❚" : "♪";
+      musicLabel.textContent = playing ? "Quitar música" : "Poner música";
+    }
+
+    async function startPlayback() {
+      if (!playlist.length) return;
+      if (!bgMusic.getAttribute("src")) {
+        bgMusic.src = playlist[trackIndex].file;
+      }
+      try {
+        await bgMusic.play();
+        userPausedManually = false;
+        updateMusicUI(true);
+      } catch (err) {
+        updateMusicUI(false);
+      }
+    }
+
+    function stopPlayback(byUser = true) {
+      if (byUser) userPausedManually = true;
+      bgMusic.pause();
+      updateMusicUI(false);
+    }
+
+    function selectTrack(index, autoplay = false) {
+      if (!playlist.length) return;
+      trackIndex = ((index % playlist.length) + playlist.length) % playlist.length;
+      bgMusic.src = playlist[trackIndex].file;
+      bgMusic.load();
+      if (autoplay) {
+        startPlayback();
+      }
+    }
+
+    musicBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (isPlayingState) {
+        stopPlayback(true);
+      } else {
+        await startPlayback();
+      }
+    });
+
+    skipBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      userPausedManually = false;
+      selectTrack(getRandomTrackIndex(trackIndex), true);
+    });
+
+    volumeSlider.addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      if (val > 0) sliderValueBeforeMute = val;
+      applyVolumeFromSlider(val);
+    });
+
+    muteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const currentVal = Number(volumeSlider.value);
+      if (bgMusic.muted || currentVal === 0) {
+        const restore = sliderValueBeforeMute > 0 ? sliderValueBeforeMute : 0.5;
+        volumeSlider.value = restore;
+        applyVolumeFromSlider(restore);
+      } else {
+        sliderValueBeforeMute = currentVal;
+        volumeSlider.value = 0;
+        applyVolumeFromSlider(0);
+      }
+    });
+
+    bgMusic.addEventListener("ended", () => {
+      if (!userPausedManually) {
+        selectTrack(getRandomTrackIndex(trackIndex), true);
+      } else {
+        updateMusicUI(false);
+      }
+    });
+
+    selectTrack(getRandomTrackIndex(-1), false);
+    applyVolumeFromSlider(Number(volumeSlider.value));
+
+    window.addEventListener("load", () => {
+      startPlayback();
+    });
+
+    document.addEventListener("pointerdown", () => {
+      if (!isPlayingState && !userPausedManually) {
+        startPlayback();
+      }
+    }, { once: true });
+
+    // Control de animaciones y navegación
+    const msgLogo = document.getElementById("msgLogo");
+    const photoLogo = document.getElementById("photoLogo");
+    const messageCard = document.getElementById("messageCard");
+    const messageEl = document.getElementById("message");
+    const actionBtn = document.getElementById("actionBtn");
+
+    const photoCard = document.getElementById("photoCard");
+    const photoFrame = document.getElementById("photoFrame");
+    const currentPhotoEl = document.getElementById("currentPhoto");
+    const photoCaptionEl = document.getElementById("photoCaption");
+    const photoCounterEl = document.getElementById("photoCounter");
+    const nextPhotoBtn = document.getElementById("nextPhotoBtn");
+
+    function pulseLogo(logoEl) {
+      if (!logoEl) return;
+      logoEl.classList.remove("logo-pulse");
+      void logoEl.offsetWidth;
+      logoEl.classList.add("logo-pulse");
+    }
+
+    function animateTextChange(element, updateFn, onDone) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+
+      element.classList.remove("text-in");
+      element.classList.add("text-out");
+
+      setTimeout(() => {
+        updateFn();
+        element.classList.remove("text-out");
+        void element.offsetWidth;
+        element.classList.add("text-in");
+
+        setTimeout(() => {
+          isTransitioning = false;
+          if (typeof onDone === "function") onDone();
+        }, 340);
+      }, 170);
+    }
+
+    function showPhoto(index) {
+      const item = photos[index];
+      if (!item) return;
+
+      photoFrame.classList.remove("hidden");
+      currentPhotoEl.src = item.src;
+      currentPhotoEl.alt = item.caption || `Foto ${index + 1}`;
+      photoCaptionEl.textContent = item.caption || "";
+      photoCounterEl.textContent = `Foto ${index + 1} de ${photos.length}`;
+      nextPhotoBtn.textContent = "Siguiente";
+    }
+
+    actionBtn.addEventListener("click", () => {
+      if (isTransitioning) return;
+
+      if (step < messages.length) {
+        pulseLogo(msgLogo);
+        animateTextChange(messageEl, () => {
+          messageEl.textContent = messages[step];
+          step++;
+        });
+      } else if (step === messages.length) {
+        pulseLogo(msgLogo);
+        animateTextChange(messageEl, () => {
+          messageEl.textContent = finalMessage;
+          actionBtn.textContent = "Continuar";
+          step++;
+        });
+      } else {
+        messageCard.classList.add("hidden");
+        photoIndex = 0;
+        finishedPhotos = false;
+        showPhoto(photoIndex);
+        photoCard.classList.remove("hidden");
+        pulseLogo(photoLogo);
+        photoCaptionEl.classList.remove("text-in");
+        void photoCaptionEl.offsetWidth;
+        photoCaptionEl.classList.add("text-in");
+      }
+    });
+
+    nextPhotoBtn.addEventListener("click", () => {
+      if (isTransitioning) return;
+
+      if (finishedPhotos) {
+        photoCard.classList.add("hidden");
+        step = 0;
+        messageEl.textContent = "Pulsa el botón para empezar.";
+        actionBtn.textContent = "Siguiente";
+        messageCard.classList.remove("hidden");
+        pulseLogo(msgLogo);
+        return;
+      }
+
+      if (photoIndex + 1 < photos.length) {
+        pulseLogo(photoLogo);
+        animateTextChange(photoCaptionEl, () => {
+          photoIndex++;
+          showPhoto(photoIndex);
+        });
+      } else {
+        pulseLogo(photoLogo);
+        animateTextChange(photoCaptionEl, () => {
+          finishedPhotos = true;
+          photoFrame.classList.add("hidden");
+          photoCaptionEl.textContent = endOfPhotosMessage;
+          photoCounterEl.textContent = "";
+          nextPhotoBtn.textContent = "Volver al inicio";
+        });
+      }
+    });
+  </script>
+</body>
+</html>
