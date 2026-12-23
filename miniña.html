@@ -8,43 +8,7 @@
     rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85'>❤️‍🩹</text></svg>"
   />
-  <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
   <style>
-    /* --- LLUVIA DE CORAZONES EN EL FONDO --- */
-.hearts-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 0;
-}
-
-.falling-heart {
-  position: absolute;
-  top: -10vh;
-  user-select: none;
-  will-change: transform, opacity;
-  animation-name: fallHeart;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-}
-
-@keyframes fallHeart {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.75;
-  }
-  85% {
-    opacity: 0.65;
-  }
-  100% {
-    transform: translate3d(var(--drift, 30px), 118vh, 0) rotate(var(--rot, 180deg));
-    opacity: 0;
-  }
-}
     :root {
       --bg-color: #fff5f7;
       --card-bg: #ffffff;
@@ -63,7 +27,11 @@
 
     body {
       min-height: 100vh;
-      background: linear-gradient(135deg, var(--bg-color), var(--accent-soft));
+      background-image: linear-gradient(rgba(255, 245, 247, 0.55), rgba(255, 228, 230, 0.55)), url("fondo.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color: var(--text-main);
       padding: 2rem 1.25rem;
@@ -71,6 +39,74 @@
       justify-content: center;
       align-items: center;
       position: relative;
+      overflow-x: hidden;
+    }
+
+    /* --- LLUVIA DE CORAZONES EN EL FONDO --- */
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .falling-heart {
+      position: absolute;
+      top: -10vh;
+      user-select: none;
+      will-change: transform, opacity;
+      animation-name: fallHeart;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes fallHeart {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.75;
+      }
+      85% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translate3d(var(--drift, 30px), 118vh, 0) rotate(var(--rot, 180deg));
+        opacity: 0;
+      }
+    }
+
+    /* --- BOTÓN VOLVER AL INICIO (ESQUINA SUPERIOR IZQUIERDA) --- */
+    .home-btn {
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(225, 29, 72, 0.18);
+      border-radius: 999px;
+      padding: 0.5rem 0.95rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      box-shadow: 0 10px 25px rgba(31, 41, 55, 0.12);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .home-btn:hover {
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .home-btn:active {
+      transform: scale(0.96);
     }
 
     /* --- CONTROLES DE MÚSICA EN ESQUINA SUPERIOR DERECHA --- */
@@ -165,8 +201,64 @@
       transform: scale(0.96);
     }
 
+    /* --- CONTENEDOR DE LA PANTALLA 1 CON BOTONES LATERALES E INFERIOR --- */
+    .stage-column {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.15rem;
+      width: 100%;
+      max-width: 820px;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .side-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 0.9rem 1.8rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      box-shadow: 0 12px 24px rgba(225, 29, 72, 0.18);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .side-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .side-btn:active {
+      transform: scale(0.98);
+    }
+
+    @media (max-width: 720px) {
+      .stage-wrapper {
+        flex-wrap: wrap;
+      }
+      .side-btn {
+        padding: 0.7rem 1.1rem;
+      }
+    }
+
     /* --- TARJETA DE MENSAJES Y DE FOTOS --- */
     .card {
+      position: relative;
+      z-index: 10;
       width: 100%;
       max-width: 460px;
       background: var(--card-bg);
@@ -189,7 +281,7 @@
     }
 
     .hidden {
-      display: none;
+      display: none !important;
     }
 
     .logo-mark {
@@ -330,6 +422,12 @@
   </style>
 </head>
 <body>
+  <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+
+  <!-- BOTÓN VOLVER AL INICIO (visible solo fuera de la primera pantalla) -->
+  <button id="homeBtn" class="home-btn hidden" type="button" aria-label="Volver al inicio">
+    ↩ Volver al inicio
+  </button>
 
   <!-- CONTROLES DE MÚSICA -->
   <div class="music-bar" role="group" aria-label="Reproductor de música">
@@ -348,13 +446,23 @@
 
   <audio id="bgMusic" preload="auto"></audio>
 
-  <!-- PANTALLA 1: MENSAJES -->
-  <main class="card" id="messageCard">
-    <div class="logo-mark" id="msgLogo" aria-hidden="true">❤️‍🩹</div>
-    <span class="badge">Detalles</span>
-    <p id="message" class="text-in">Pulsa el botón para empezar a leer.</p>
-    <button id="actionBtn" class="main-btn" type="button">Siguiente</button>
-  </main>
+  <!-- PANTALLA 1: MENSAJES + BOTONES LATERALES + BOTÓN INFERIOR (solo en la página inicial) -->
+  <div class="stage-column" id="messageStage">
+    <div class="stage-wrapper">
+      <a id="leftSideBtn" href="enfadada.html" class="side-btn">¿Enfadada?</a>
+
+      <main class="card" id="messageCard">
+        <div class="logo-mark" id="msgLogo" aria-hidden="true">❤️‍🩹</div>
+        <span class="badge">Quiero que sepas, que aquí voy a ir actualizando cosas <br> tienes que ir revisando periódicamente, <br> te quiero</span>
+        <p id="message" class="text-in">Pulsa el botón para empezar a leer.</p>
+        <button id="actionBtn" class="main-btn" type="button">Siguiente</button>
+      </main>
+
+      <a id="rightSideBtn" href="bloqueado.html" class="side-btn">Abrir el día de <br> navidad</a>
+    </div>
+
+    <a id="bottomSideBtn" href="#" class="side-btn">Próximamente...</a>
+  </div>
 
   <!-- PANTALLA 2: UNA FOTO POR PANTALLA -->
   <section class="card photo-card hidden" id="photoCard">
@@ -370,39 +478,40 @@
 
   <script>
     const heartsLayer = document.getElementById("heartsLayer");
-const heartSymbols = ["❤️‍🩹", "💗", "💖", "💕", "💓"];
+    const heartSymbols = ["❤️‍🩹", "💗", "💖", "💕", "💓"];
 
-function createFallingHeart() {
-  if (!heartsLayer) return;
+    function createFallingHeart() {
+      if (!heartsLayer) return;
 
-  const heart = document.createElement("span");
-  heart.className = "falling-heart";
-  heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+      const heart = document.createElement("span");
+      heart.className = "falling-heart";
+      heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
 
-  const size = 14 + Math.random() * 18;
-  const left = Math.random() * 100;
-  const duration = 6 + Math.random() * 6;
-  const drift = (Math.random() - 0.5) * 90;
-  const rot = (Math.random() - 0.5) * 260;
+      const size = 14 + Math.random() * 18;
+      const left = Math.random() * 100;
+      const duration = 6 + Math.random() * 6;
+      const drift = (Math.random() - 0.5) * 90;
+      const rot = (Math.random() - 0.5) * 260;
 
-  heart.style.left = `${left}vw`;
-  heart.style.fontSize = `${size}px`;
-  heart.style.animationDuration = `${duration}s`;
-  heart.style.setProperty("--drift", `${drift}px`);
-  heart.style.setProperty("--rot", `${rot}deg`);
+      heart.style.left = `${left}vw`;
+      heart.style.fontSize = `${size}px`;
+      heart.style.animationDuration = `${duration}s`;
+      heart.style.setProperty("--drift", `${drift}px`);
+      heart.style.setProperty("--rot", `${rot}deg`);
 
-  heartsLayer.appendChild(heart);
+      heartsLayer.appendChild(heart);
 
-  setTimeout(() => {
-    heart.remove();
-  }, duration * 1000 + 200);
-}
+      setTimeout(() => {
+        heart.remove();
+      }, duration * 1000 + 200);
+    }
 
-for (let i = 0; i < 6; i++) {
-  setTimeout(createFallingHeart, i * 300);
-}
-setInterval(createFallingHeart, 650);
-    // Lista de canciones en la misma carpeta que index.html
+    for (let i = 0; i < 6; i++) {
+      setTimeout(createFallingHeart, i * 300);
+    }
+    setInterval(createFallingHeart, 650);
+
+    // Lista de canciones en la misma carpeta que miniña.html
     const playlist = [
       { file: "cancion1.mp3", label: "Canción 1" },
       { file: "cancion2.mp3", label: "Canción 2" },
@@ -422,7 +531,7 @@ setInterval(createFallingHeart, 650);
     // Mensaje exacto al llegar al final de los mensajes
     const finalMessage = "Hay muchas cosas más que me gustaría decirte pero ahora mismo no me salen, por eso te dejo esto;";
 
-    // Fotos y texto debajo de cada foto (pon tus archivos en la misma carpeta que index.html)
+    // Fotos y texto debajo de cada foto
     const photos = [
       { src: "foto1.jpg", caption: "¿Te acuerdas de este día? Fue prácticamente, la primera vez que quedamos, y te apollaste en mi hombro, eso me puso bastante nervioso, pero me encantó." },
       { src: "foto2.jpg", caption: "O si no esta foto, la cual fue la única que le enseñaste a tu madre y tu querías solo con filtro ♥" },
@@ -575,10 +684,28 @@ setInterval(createFallingHeart, 650);
       }
     }, { once: true });
 
+    // --- BLOQUEO DEL BOTÓN DE NAVIDAD HASTA EL 24 DE DICIEMBRE A LAS 00:00 ---
+    const rightSideBtn = document.getElementById("rightSideBtn");
+    const unlockAtMidnight = new Date(2026, 11, 24, 0, 0, 0);
+
+    if (rightSideBtn) {
+      rightSideBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (new Date() < unlockAtMidnight) {
+          window.location.href = "bloqueado.html";
+          return;
+        }
+        window.location.href = "navidad.html";
+      });
+    }
+
     // Control de animaciones y navegación
+    const homeBtn = document.getElementById("homeBtn");
+    const leftSideBtn = document.getElementById("leftSideBtn");
+    const bottomSideBtn = document.getElementById("bottomSideBtn");
+    const messageStage = document.getElementById("messageStage");
     const msgLogo = document.getElementById("msgLogo");
     const photoLogo = document.getElementById("photoLogo");
-    const messageCard = document.getElementById("messageCard");
     const messageEl = document.getElementById("message");
     const actionBtn = document.getElementById("actionBtn");
 
@@ -588,6 +715,31 @@ setInterval(createFallingHeart, 650);
     const photoCaptionEl = document.getElementById("photoCaption");
     const photoCounterEl = document.getElementById("photoCounter");
     const nextPhotoBtn = document.getElementById("nextPhotoBtn");
+
+    function updateNavigationButtons() {
+      const onFirstPage = !messageStage.classList.contains("hidden") && step === 0;
+      const onFinalCard = !photoCard.classList.contains("hidden") && finishedPhotos;
+
+      leftSideBtn.classList.toggle("hidden", !onFirstPage);
+      rightSideBtn.classList.toggle("hidden", !onFirstPage);
+      bottomSideBtn.classList.toggle("hidden", !onFirstPage);
+      homeBtn.classList.toggle("hidden", onFirstPage || onFinalCard);
+    }
+
+    function goToStart() {
+      if (isTransitioning) return;
+      photoCard.classList.add("hidden");
+      step = 0;
+      photoIndex = 0;
+      finishedPhotos = false;
+      messageEl.textContent = "Pulsa el botón para empezar a leer.";
+      actionBtn.textContent = "Siguiente";
+      messageStage.classList.remove("hidden");
+      pulseLogo(msgLogo);
+      updateNavigationButtons();
+    }
+
+    homeBtn.addEventListener("click", goToStart);
 
     function pulseLogo(logoEl) {
       if (!logoEl) return;
@@ -622,7 +774,7 @@ setInterval(createFallingHeart, 650);
 
       photoFrame.classList.remove("hidden");
       currentPhotoEl.src = item.src;
-      currentPhotoEl.alt = item.caption || `Foto ${index + 1}`;
+      currentPhotoEl.alt = `Foto ${index + 1}`;
       photoCaptionEl.textContent = item.caption || "";
       photoCounterEl.textContent = `Foto ${index + 1} de ${photos.length}`;
       nextPhotoBtn.textContent = "Siguiente";
@@ -636,6 +788,7 @@ setInterval(createFallingHeart, 650);
         animateTextChange(messageEl, () => {
           messageEl.textContent = messages[step];
           step++;
+          updateNavigationButtons();
         });
       } else if (step === messages.length) {
         pulseLogo(msgLogo);
@@ -643,9 +796,10 @@ setInterval(createFallingHeart, 650);
           messageEl.textContent = finalMessage;
           actionBtn.textContent = "Continuar";
           step++;
+          updateNavigationButtons();
         });
       } else {
-        messageCard.classList.add("hidden");
+        messageStage.classList.add("hidden");
         photoIndex = 0;
         finishedPhotos = false;
         showPhoto(photoIndex);
@@ -654,6 +808,7 @@ setInterval(createFallingHeart, 650);
         photoCaptionEl.classList.remove("text-in");
         void photoCaptionEl.offsetWidth;
         photoCaptionEl.classList.add("text-in");
+        updateNavigationButtons();
       }
     });
 
@@ -661,12 +816,7 @@ setInterval(createFallingHeart, 650);
       if (isTransitioning) return;
 
       if (finishedPhotos) {
-        photoCard.classList.add("hidden");
-        step = 0;
-        messageEl.textContent = "Pulsa el botón para empezar.";
-        actionBtn.textContent = "Siguiente";
-        messageCard.classList.remove("hidden");
-        pulseLogo(msgLogo);
+        goToStart();
         return;
       }
 
@@ -675,6 +825,7 @@ setInterval(createFallingHeart, 650);
         animateTextChange(photoCaptionEl, () => {
           photoIndex++;
           showPhoto(photoIndex);
+          updateNavigationButtons();
         });
       } else {
         pulseLogo(photoLogo);
@@ -684,9 +835,12 @@ setInterval(createFallingHeart, 650);
           photoCaptionEl.textContent = endOfPhotosMessage;
           photoCounterEl.textContent = "";
           nextPhotoBtn.textContent = "Volver al inicio";
+          updateNavigationButtons();
         });
       }
     });
+
+    updateNavigationButtons();
   </script>
 </body>
 </html>

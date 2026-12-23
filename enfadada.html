@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>❤️‍🩹 ¿Enfadada?</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85'>❤️‍🩹</text></svg>"
+  />
+  <style>
+    :root {
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --accent-soft: #ffe4e6;
+      --envelope-dark: #ffd6de;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background-image: linear-gradient(rgba(255, 245, 247, 0.55), rgba(255, 228, 230, 0.55)), url("fondo.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text-main);
+      padding: 2rem 1.25rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* --- LLUVIA DE CORAZONES EN EL FONDO --- */
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .falling-heart {
+      position: absolute;
+      top: -10vh;
+      user-select: none;
+      will-change: transform, opacity;
+      animation-name: fallHeart;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes fallHeart {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.75;
+      }
+      85% {
+        opacity: 0.65;
+      }
+      100% {
+        transform: translate3d(var(--drift, 30px), 118vh, 0) rotate(var(--rot, 180deg));
+        opacity: 0;
+      }
+    }
+
+    /* --- BOTÓN VOLVER ARRIBA A LA IZQUIERDA --- */
+    .home-link {
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(225, 29, 72, 0.18);
+      border-radius: 999px;
+      padding: 0.5rem 0.95rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      box-shadow: 0 10px 25px rgba(31, 41, 55, 0.12);
+      backdrop-filter: blur(8px);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .home-link:hover {
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    /* --- TARJETA PRINCIPAL --- */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 470px;
+      background: var(--card-bg);
+      border: 1px solid rgba(225, 29, 72, 0.14);
+      border-radius: 26px;
+      padding: 2.35rem 1.85rem;
+      box-shadow: 0 22px 50px rgba(225, 29, 72, 0.16);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      animation: cardEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.42rem 0.95rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+
+    /* --- ANIMACIÓN CONTINUA DE FLOTAR --- */
+    .float-anim {
+      animation: floatLetter 3.2s ease-in-out infinite;
+    }
+
+    @keyframes floatLetter {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    /* --- CARTA CON TRIÁNGULO HACIA ABAJO Y TEXTO DENTRO --- */
+    .envelope-clickable {
+      position: relative;
+      width: 100%;
+      max-width: 350px;
+      margin: 0 auto;
+      cursor: pointer;
+      user-select: none;
+      perspective: 1000px;
+    }
+
+    .envelope-box {
+      position: relative;
+      width: 100%;
+      min-height: 205px;
+      background: linear-gradient(180deg, #fff2f5 0%, var(--envelope-dark) 100%);
+      border: 1.5px solid rgba(225, 29, 72, 0.28);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(225, 29, 72, 0.14);
+      transition: box-shadow 0.35s ease;
+    }
+
+    .envelope-clickable:hover .envelope-box {
+      box-shadow: 0 18px 34px rgba(225, 29, 72, 0.22);
+    }
+
+    /* Solapa triangular superior que apunta hacia abajo y gira hacia arriba */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 112px;
+      background: linear-gradient(180deg, #ffccd6 0%, #ffb3c2 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+    }
+
+    .envelope-clickable.is-open .envelope-flap {
+      transform: rotateX(-180deg);
+      z-index: 1;
+    }
+
+    /* Corazón en la punta del triángulo */
+    .heart-seal {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      font-size: 1.55rem;
+      line-height: 1;
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+    }
+
+    .envelope-clickable.is-open .heart-seal {
+      transform: translate(-50%, -115%) scale(0.8);
+      opacity: 0;
+    }
+
+    /* Aviso cuando está cerrada */
+    .closed-hint {
+      position: relative;
+      z-index: 4;
+      padding-top: 125px;
+      padding-bottom: 18px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--accent);
+      transition: opacity 0.4s ease;
+    }
+
+    .envelope-clickable.is-open .closed-hint {
+      display: none;
+    }
+
+    /* Texto DENTRO de la carta: tarda ~1.5s en desplegarse y quedarse abierto */
+    .inside-letter {
+      display: none;
+      position: relative;
+      z-index: 4;
+      margin: 56px 14px 14px;
+      padding: 1rem 0.95rem;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(225, 29, 72, 0.18);
+      border-radius: 14px;
+      text-align: left;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      white-space: pre-line;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .envelope-clickable.is-open .inside-letter {
+      display: block;
+      animation: insideReveal 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .close-tip {
+      margin-top: 0.8rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed rgba(225, 29, 72, 0.22);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    @keyframes insideReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      35% {
+        opacity: 0.15;
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card-back-btn {
+      display: inline-block;
+      margin-top: 1.5rem;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 14px;
+      padding: 0.8rem 1.6rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      box-shadow: 0 10px 22px rgba(225, 29, 72, 0.2);
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-back-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(225, 29, 72, 0.26);
+    }
+
+    .card-back-btn:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+
+  <a href="miniña.html" class="home-link">↩ Volver al inicio</a>
+
+  <main class="card">
+    <span class="badge">Por favor, solo habre esto cuando <br> estés enfadad, si no no.</span>
+
+    <div class="float-anim">
+      <div class="envelope-clickable" id="letterBtn" role="button" tabindex="0" aria-expanded="false" aria-controls="insideLetter">
+        <div class="envelope-box">
+          <div class="envelope-flap" aria-hidden="true"></div>
+          <div class="heart-seal" aria-hidden="true">❤️‍🩹</div>
+
+          <div class="closed-hint">Pulsa para abrir</div>
+
+          <div class="inside-letter" id="insideLetter">
+            <div id="letterText">Escúchame, no se cómo hemos llegado a este punto, pero si hemos llegado aquí, será por algo, y no quiero que esto termine, puede que haya sido por mi culpa, por algo que haya dicho, haya hecho o algo que hayas hecho tú, no lo sé, con esto no quiero evitar tener problemas, de hecho, creo que lo mejor, es que hablemos las cosas, quiero, que recuerdes, que en todas las relaciones van a haber discusiones, y que estés enfadada es algo normal, pero si realmente quieres cumplir eso que dijimos antes de empezar a salir, de estar juntos de por vida, por favor, intenta hablar conmigo, te lo pido.
+            </div>
+            <div class="close-tip">Pulsa para cerrar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const heartsLayer = document.getElementById("heartsLayer");
+    const heartSymbols = ["❤️‍🩹", "💗", "💖", "💕", "💓"];
+
+    function createFallingHeart() {
+      if (!heartsLayer) return;
+      const heart = document.createElement("span");
+      heart.className = "falling-heart";
+      heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+      const size = 14 + Math.random() * 18;
+      const left = Math.random() * 100;
+      const duration = 6 + Math.random() * 6;
+      const drift = (Math.random() - 0.5) * 90;
+      const rot = (Math.random() - 0.5) * 260;
+
+      heart.style.left = `${left}vw`;
+      heart.style.fontSize = `${size}px`;
+      heart.style.animationDuration = `${duration}s`;
+      heart.style.setProperty("--drift", `${drift}px`);
+      heart.style.setProperty("--rot", `${rot}deg`);
+
+      heartsLayer.appendChild(heart);
+      setTimeout(() => heart.remove(), duration * 1000 + 200);
+    }
+
+    for (let i = 0; i < 6; i++) {
+      setTimeout(createFallingHeart, i * 300);
+    }
+    setInterval(createFallingHeart, 650);
+
+    const letterBtn = document.getElementById("letterBtn");
+    let isOpen = false;
+
+    function toggleLetter() {
+      isOpen = !isOpen;
+      letterBtn.classList.toggle("is-open", isOpen);
+      letterBtn.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    letterBtn.addEventListener("click", toggleLetter);
+    letterBtn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleLetter();
+      }
+    });
+  </script>
+</body>
+</html>
